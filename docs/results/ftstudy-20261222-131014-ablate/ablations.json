@@ -1,0 +1,515 @@
+{
+  "run_id": "ftstudy-20261222-131014-ablate",
+  "created": "2026-12-22 22:23:06",
+  "simulation": false,
+  "splits": [
+    "test_seen",
+    "test_updated",
+    "test_unseen",
+    "test_compose"
+  ],
+  "ablations": [
+    {
+      "name": "rag_bm25",
+      "arm": "rag",
+      "overrides": {
+        "retrieval": {
+          "method": "bm25"
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.989,
+          "ci95": [
+            0.9743,
+            1.0
+          ],
+          "em": 0.9412,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 375.8934
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.9792,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "em": 0.8958,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 375.0417
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "em": 0.9625,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 376.4125
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.7742,
+          "ci95": [
+            0.6774,
+            0.871
+          ],
+          "em": 0.7742,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 376.0
+        }
+      }
+    },
+    {
+      "name": "rag_dense",
+      "arm": "rag",
+      "overrides": {
+        "retrieval": {
+          "method": "dense"
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.989,
+          "ci95": [
+            0.9743,
+            1.0
+          ],
+          "em": 0.9449,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 375.8162
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.9792,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "em": 0.8958,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 377.25
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 0.9875,
+          "ci95": [
+            0.9625,
+            1.0
+          ],
+          "em": 0.9625,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 378.05
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.1613,
+          "ci95": [
+            0.0806,
+            0.2581
+          ],
+          "em": 0.1613,
+          "retrieval_recall": 0.1935,
+          "prompt_tokens": 366.2258
+        }
+      }
+    },
+    {
+      "name": "rag_top1",
+      "arm": "rag",
+      "overrides": {
+        "retrieval": {
+          "top_k": 1
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.9926,
+          "ci95": [
+            0.9816,
+            1.0
+          ],
+          "em": 0.9522,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 186.511
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "em": 0.9583,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 186.625
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "em": 0.9875,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 189.025
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.2419,
+          "ci95": [
+            0.1452,
+            0.3548
+          ],
+          "em": 0.2419,
+          "retrieval_recall": 0.2419,
+          "prompt_tokens": 183.7258
+        }
+      }
+    },
+    {
+      "name": "rag_top5",
+      "arm": "rag",
+      "overrides": {
+        "retrieval": {
+          "top_k": 5
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.9926,
+          "ci95": [
+            0.9816,
+            1.0
+          ],
+          "em": 0.9375,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 566.0551
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.9792,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "em": 0.875,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 567.7917
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 0.9875,
+          "ci95": [
+            0.9625,
+            1.0
+          ],
+          "em": 0.95,
+          "retrieval_recall": 1.0,
+          "prompt_tokens": 567.675
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.371,
+          "ci95": [
+            0.2581,
+            0.4839
+          ],
+          "em": 0.371,
+          "retrieval_recall": 0.5968,
+          "prompt_tokens": 549.6774
+        }
+      }
+    },
+    {
+      "name": "few_shot_k1",
+      "arm": "few_shot",
+      "overrides": {
+        "arm": {
+          "shots": 1
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.0037,
+          "ci95": [
+            0.0,
+            0.011
+          ],
+          "em": 0.0037,
+          "retrieval_recall": null,
+          "prompt_tokens": 90.0331
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 89.6875
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 90.275
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.0161,
+          "ci95": [
+            0.0,
+            0.0484
+          ],
+          "em": 0.0161,
+          "retrieval_recall": null,
+          "prompt_tokens": 92.6774
+        }
+      }
+    },
+    {
+      "name": "few_shot_k8",
+      "arm": "few_shot",
+      "overrides": {
+        "arm": {
+          "shots": 8
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.0184,
+          "ci95": [
+            0.0037,
+            0.0368
+          ],
+          "em": 0.0184,
+          "retrieval_recall": null,
+          "prompt_tokens": 254.0331
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 253.6875
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 254.275
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 256.6774
+        }
+      }
+    },
+    {
+      "name": "lora_r4",
+      "arm": "ft",
+      "overrides": {
+        "lora": {
+          "r": 4,
+          "alpha": 8
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.364,
+          "ci95": [
+            0.3088,
+            0.4228
+          ],
+          "em": 0.364,
+          "retrieval_recall": null,
+          "prompt_tokens": 70.0331
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 69.6875
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 70.275
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.0484,
+          "ci95": [
+            0.0,
+            0.1129
+          ],
+          "em": 0.0484,
+          "retrieval_recall": null,
+          "prompt_tokens": 72.6774
+        }
+      }
+    },
+    {
+      "name": "lora_half_data",
+      "arm": "ft",
+      "overrides": {
+        "lora": {
+          "train_fraction": 0.5
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.1471,
+          "ci95": [
+            0.1066,
+            0.1912
+          ],
+          "em": 0.1471,
+          "retrieval_recall": null,
+          "prompt_tokens": 70.0331
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 69.6875
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 0.05,
+          "ci95": [
+            0.0125,
+            0.1
+          ],
+          "em": 0.05,
+          "retrieval_recall": null,
+          "prompt_tokens": 70.275
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.0323,
+          "ci95": [
+            0.0,
+            0.0806
+          ],
+          "em": 0.0323,
+          "retrieval_recall": null,
+          "prompt_tokens": 72.6774
+        }
+      }
+    },
+    {
+      "name": "lora_no_doc_examples",
+      "arm": "ft",
+      "overrides": {
+        "data": {
+          "include_doc_examples": false
+        }
+      },
+      "results": {
+        "test_seen": {
+          "n": 272,
+          "accuracy": 0.7463,
+          "ci95": [
+            0.6949,
+            0.7941
+          ],
+          "em": 0.7463,
+          "retrieval_recall": null,
+          "prompt_tokens": 70.0331
+        },
+        "test_updated": {
+          "n": 48,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 69.6875
+        },
+        "test_unseen": {
+          "n": 80,
+          "accuracy": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "em": 0.0,
+          "retrieval_recall": null,
+          "prompt_tokens": 70.275
+        },
+        "test_compose": {
+          "n": 62,
+          "accuracy": 0.0323,
+          "ci95": [
+            0.0,
+            0.0806
+          ],
+          "em": 0.0323,
+          "retrieval_recall": null,
+          "prompt_tokens": 72.6774
+        }
+      }
+    }
+  ],
+  "prompt_tokens_recount": {
+    "date": "2026-12-22",
+    "script": "scripts/recount_prompt_tokens.py",
+    "how": "Qwen/Qwen2.5-1.5B-Instruct tokenizer and chat template, transformers 5.27.1; retrieval rerun for every question (no records are kept)",
+    "why": "the run counted len() of the dict transformers 5 returns, 2 for every prompt"
+  }
+}

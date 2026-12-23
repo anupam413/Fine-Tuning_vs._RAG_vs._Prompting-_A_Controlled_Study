@@ -1,0 +1,1987 @@
+{
+  "run_id": "ftstudy-20261222-090159-study",
+  "created": "2026-12-22 18:09:30",
+  "simulation": false,
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "dataset": {
+    "name": "synthetic-companies",
+    "docs": 80,
+    "train": 1024,
+    "val": 272,
+    "test_seen": 272,
+    "test_updated": 48,
+    "test_unseen": 80,
+    "test_compose": 62,
+    "seed": 13,
+    "entities": 80,
+    "unseen_entities": 16,
+    "updated_facts": 48
+  },
+  "retrieval": {
+    "method": "hybrid",
+    "top_k": 3,
+    "embedder": "hashing",
+    "st_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "rrf_k": 60
+  },
+  "lora": {
+    "r": 32,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "lr": 0.001,
+    "epochs": 3,
+    "batch_size": 16,
+    "grad_accum": 1,
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.0,
+    "max_len": 160,
+    "train_fraction": 1.0,
+    "early_stopping_patience": 1,
+    "val_subset": 120,
+    "seed": 7
+  },
+  "train": {
+    "best_val_accuracy": 0.9083,
+    "epochs_run": 3,
+    "steps": 192,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 1.8708,
+        "val_accuracy": 0.0417
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.8169,
+        "val_accuracy": 0.4
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.2675,
+        "val_accuracy": 0.9083
+      }
+    ],
+    "trainable_params": 36929536,
+    "train_seconds": 466.2,
+    "simulation": false,
+    "adapter": "hf-0dfdfd43e9",
+    "train_examples": 1024,
+    "lora": {
+      "r": 32,
+      "alpha": 32,
+      "dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "lr": 0.001,
+      "epochs": 3,
+      "batch_size": 16,
+      "grad_accum": 1,
+      "warmup_ratio": 0.06,
+      "weight_decay": 0.0,
+      "max_len": 160,
+      "train_fraction": 1.0,
+      "early_stopping_patience": 1,
+      "val_subset": 120,
+      "seed": 7
+    },
+    "model": "Qwen/Qwen2.5-1.5B-Instruct"
+  },
+  "arms": {
+    "zero_shot": {
+      "kind": "zero_shot",
+      "shots": 0,
+      "retrieval": {}
+    },
+    "few_shot": {
+      "kind": "few_shot",
+      "shots": 4,
+      "retrieval": {}
+    },
+    "rag": {
+      "kind": "rag",
+      "shots": 0,
+      "retrieval": {}
+    },
+    "ft": {
+      "kind": "ft",
+      "shots": 0,
+      "retrieval": {}
+    },
+    "ft_rag": {
+      "kind": "ft_rag",
+      "shots": 0,
+      "retrieval": {}
+    }
+  },
+  "splits": [
+    "test_seen",
+    "test_updated",
+    "test_unseen",
+    "test_compose"
+  ],
+  "results": {
+    "zero_shot": {
+      "test_seen": {
+        "n": 272,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.8787,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 70.0331,
+        "latency_s": 0.0144
+      },
+      "test_updated": {
+        "n": 48,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.9792,
+        "stale_rate": 0.0,
+        "retrieval_recall": null,
+        "prompt_tokens": 69.6875,
+        "latency_s": 0.0078
+      },
+      "test_unseen": {
+        "n": 80,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.9125,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 70.275,
+        "latency_s": 0.0093
+      },
+      "test_compose": {
+        "n": 62,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.8871,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 72.6774,
+        "latency_s": 0.0091
+      }
+    },
+    "few_shot": {
+      "test_seen": {
+        "n": 272,
+        "accuracy": 0.011,
+        "ci95": [
+          0.0,
+          0.0257
+        ],
+        "em": 0.011,
+        "f1": 0.011,
+        "abstain_rate": 0.4228,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 157.0331,
+        "latency_s": 0.0267
+      },
+      "test_updated": {
+        "n": 48,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.4167,
+        "stale_rate": 0.0208,
+        "retrieval_recall": null,
+        "prompt_tokens": 156.6875,
+        "latency_s": 0.035
+      },
+      "test_unseen": {
+        "n": 80,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.4375,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 157.275,
+        "latency_s": 0.0221
+      },
+      "test_compose": {
+        "n": 62,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.4355,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 159.6774,
+        "latency_s": 0.0187
+      }
+    },
+    "rag": {
+      "test_seen": {
+        "n": 272,
+        "accuracy": 0.989,
+        "ci95": [
+          0.9743,
+          1.0
+        ],
+        "em": 0.9449,
+        "f1": 0.9675,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": 1.0,
+        "prompt_tokens": 375.4816,
+        "latency_s": 0.037
+      },
+      "test_updated": {
+        "n": 48,
+        "accuracy": 0.9792,
+        "ci95": [
+          0.9375,
+          1.0
+        ],
+        "em": 0.8958,
+        "f1": 0.9514,
+        "abstain_rate": 0.0,
+        "stale_rate": 0.0,
+        "retrieval_recall": 1.0,
+        "prompt_tokens": 377.0,
+        "latency_s": 0.0388
+      },
+      "test_unseen": {
+        "n": 80,
+        "accuracy": 0.9875,
+        "ci95": [
+          0.9625,
+          1.0
+        ],
+        "em": 0.9625,
+        "f1": 0.9833,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": 1.0,
+        "prompt_tokens": 376.4625,
+        "latency_s": 0.035
+      },
+      "test_compose": {
+        "n": 62,
+        "accuracy": 0.3548,
+        "ci95": [
+          0.2419,
+          0.4677
+        ],
+        "em": 0.3548,
+        "f1": 0.3548,
+        "abstain_rate": 0.5968,
+        "stale_rate": null,
+        "retrieval_recall": 0.5323,
+        "prompt_tokens": 365.0484,
+        "latency_s": 0.0272
+      }
+    },
+    "ft": {
+      "test_seen": {
+        "n": 272,
+        "accuracy": 0.9265,
+        "ci95": [
+          0.897,
+          0.9559
+        ],
+        "em": 0.9265,
+        "f1": 0.9265,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 70.0331,
+        "latency_s": 0.0231
+      },
+      "test_updated": {
+        "n": 48,
+        "accuracy": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "em": 0.0,
+        "f1": 0.0,
+        "abstain_rate": 0.0,
+        "stale_rate": 0.8958,
+        "retrieval_recall": null,
+        "prompt_tokens": 69.6875,
+        "latency_s": 0.0249
+      },
+      "test_unseen": {
+        "n": 80,
+        "accuracy": 0.0125,
+        "ci95": [
+          0.0,
+          0.0375
+        ],
+        "em": 0.0125,
+        "f1": 0.025,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 70.275,
+        "latency_s": 0.0242
+      },
+      "test_compose": {
+        "n": 62,
+        "accuracy": 0.0484,
+        "ci95": [
+          0.0,
+          0.1129
+        ],
+        "em": 0.0484,
+        "f1": 0.0645,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": null,
+        "prompt_tokens": 72.6774,
+        "latency_s": 0.0171
+      }
+    },
+    "ft_rag": {
+      "test_seen": {
+        "n": 272,
+        "accuracy": 0.9926,
+        "ci95": [
+          0.9816,
+          1.0
+        ],
+        "em": 0.9926,
+        "f1": 0.9945,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": 1.0,
+        "prompt_tokens": 375.4816,
+        "latency_s": 0.0567
+      },
+      "test_updated": {
+        "n": 48,
+        "accuracy": 0.6458,
+        "ci95": [
+          0.5,
+          0.7708
+        ],
+        "em": 0.6458,
+        "f1": 0.6771,
+        "abstain_rate": 0.0,
+        "stale_rate": 0.2292,
+        "retrieval_recall": 1.0,
+        "prompt_tokens": 377.0,
+        "latency_s": 0.0603
+      },
+      "test_unseen": {
+        "n": 80,
+        "accuracy": 0.8125,
+        "ci95": [
+          0.725,
+          0.8875
+        ],
+        "em": 0.8125,
+        "f1": 0.85,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": 1.0,
+        "prompt_tokens": 376.4625,
+        "latency_s": 0.0586
+      },
+      "test_compose": {
+        "n": 62,
+        "accuracy": 0.4677,
+        "ci95": [
+          0.3387,
+          0.5968
+        ],
+        "em": 0.4677,
+        "f1": 0.4839,
+        "abstain_rate": 0.0,
+        "stale_rate": null,
+        "retrieval_recall": 0.5323,
+        "prompt_tokens": 365.0484,
+        "latency_s": 0.0503
+      }
+    }
+  },
+  "pairwise": {
+    "test_seen": [
+      {
+        "pair": "zero_shot vs few_shot",
+        "a": "zero_shot",
+        "b": "few_shot",
+        "n": 272,
+        "diff": -0.011,
+        "ci95": [
+          -0.0257,
+          0.0
+        ],
+        "b01": 3,
+        "b10": 0,
+        "p": 0.25,
+        "p_holm": 0.5,
+        "significant": false
+      },
+      {
+        "pair": "zero_shot vs rag",
+        "a": "zero_shot",
+        "b": "rag",
+        "n": 272,
+        "diff": -0.989,
+        "ci95": [
+          -1.0,
+          -0.9743
+        ],
+        "b01": 269,
+        "b10": 0,
+        "p": 2.1084395886461046e-81,
+        "p_holm": 1.897595629781494e-80,
+        "significant": true
+      },
+      {
+        "pair": "zero_shot vs ft",
+        "a": "zero_shot",
+        "b": "ft",
+        "n": 272,
+        "diff": -0.9265,
+        "ci95": [
+          -0.9559,
+          -0.897
+        ],
+        "b01": 252,
+        "b10": 0,
+        "p": 2.7635739376302223e-76,
+        "p_holm": 1.6581443625781334e-75,
+        "significant": true
+      },
+      {
+        "pair": "zero_shot vs ft_rag",
+        "a": "zero_shot",
+        "b": "ft_rag",
+        "n": 272,
+        "diff": -0.9926,
+        "ci95": [
+          -1.0,
+          -0.9816
+        ],
+        "b01": 270,
+        "b10": 0,
+        "p": 1.0542197943230523e-81,
+        "p_holm": 1.0542197943230523e-80,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs rag",
+        "a": "few_shot",
+        "b": "rag",
+        "n": 272,
+        "diff": -0.9779,
+        "ci95": [
+          -0.9926,
+          -0.9596
+        ],
+        "b01": 266,
+        "b10": 0,
+        "p": 1.6867516709168837e-80,
+        "p_holm": 1.1807261696418186e-79,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs ft",
+        "a": "few_shot",
+        "b": "ft",
+        "n": 272,
+        "diff": -0.9154,
+        "ci95": [
+          -0.9485,
+          -0.8824
+        ],
+        "b01": 249,
+        "b10": 0,
+        "p": 2.210859150104178e-75,
+        "p_holm": 1.105429575052089e-74,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs ft_rag",
+        "a": "few_shot",
+        "b": "ft_rag",
+        "n": 272,
+        "diff": -0.9816,
+        "ci95": [
+          -0.9963,
+          -0.9632
+        ],
+        "b01": 267,
+        "b10": 0,
+        "p": 8.433758354584419e-81,
+        "p_holm": 6.747006683667535e-80,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft",
+        "a": "rag",
+        "b": "ft",
+        "n": 272,
+        "diff": 0.0625,
+        "ci95": [
+          0.0294,
+          0.0956
+        ],
+        "b01": 3,
+        "b10": 20,
+        "p": 0.00048828125,
+        "p_holm": 0.00146484375,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft_rag",
+        "a": "rag",
+        "b": "ft_rag",
+        "n": 272,
+        "diff": -0.0037,
+        "ci95": [
+          -0.0184,
+          0.011
+        ],
+        "b01": 3,
+        "b10": 2,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "ft vs ft_rag",
+        "a": "ft",
+        "b": "ft_rag",
+        "n": 272,
+        "diff": -0.0662,
+        "ci95": [
+          -0.0993,
+          -0.0368
+        ],
+        "b01": 19,
+        "b10": 1,
+        "p": 4.00543212890625e-05,
+        "p_holm": 0.00016021728515625,
+        "significant": true
+      }
+    ],
+    "test_updated": [
+      {
+        "pair": "zero_shot vs few_shot",
+        "a": "zero_shot",
+        "b": "few_shot",
+        "n": 48,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "b01": 0,
+        "b10": 0,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "zero_shot vs rag",
+        "a": "zero_shot",
+        "b": "rag",
+        "n": 48,
+        "diff": -0.9792,
+        "ci95": [
+          -1.0,
+          -0.9375
+        ],
+        "b01": 47,
+        "b10": 0,
+        "p": 1.4210854715202004e-14,
+        "p_holm": 1.4210854715202004e-13,
+        "significant": true
+      },
+      {
+        "pair": "zero_shot vs ft",
+        "a": "zero_shot",
+        "b": "ft",
+        "n": 48,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "b01": 0,
+        "b10": 0,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "zero_shot vs ft_rag",
+        "a": "zero_shot",
+        "b": "ft_rag",
+        "n": 48,
+        "diff": -0.6458,
+        "ci95": [
+          -0.7708,
+          -0.5
+        ],
+        "b01": 31,
+        "b10": 0,
+        "p": 9.313225746154785e-10,
+        "p_holm": 6.51925802230835e-09,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs rag",
+        "a": "few_shot",
+        "b": "rag",
+        "n": 48,
+        "diff": -0.9792,
+        "ci95": [
+          -1.0,
+          -0.9375
+        ],
+        "b01": 47,
+        "b10": 0,
+        "p": 1.4210854715202004e-14,
+        "p_holm": 1.4210854715202004e-13,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs ft",
+        "a": "few_shot",
+        "b": "ft",
+        "n": 48,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "b01": 0,
+        "b10": 0,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "few_shot vs ft_rag",
+        "a": "few_shot",
+        "b": "ft_rag",
+        "n": 48,
+        "diff": -0.6458,
+        "ci95": [
+          -0.7708,
+          -0.5
+        ],
+        "b01": 31,
+        "b10": 0,
+        "p": 9.313225746154785e-10,
+        "p_holm": 6.51925802230835e-09,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft",
+        "a": "rag",
+        "b": "ft",
+        "n": 48,
+        "diff": 0.9792,
+        "ci95": [
+          0.9375,
+          1.0
+        ],
+        "b01": 0,
+        "b10": 47,
+        "p": 1.4210854715202004e-14,
+        "p_holm": 1.4210854715202004e-13,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft_rag",
+        "a": "rag",
+        "b": "ft_rag",
+        "n": 48,
+        "diff": 0.3333,
+        "ci95": [
+          0.2083,
+          0.4792
+        ],
+        "b01": 0,
+        "b10": 16,
+        "p": 3.0517578125e-05,
+        "p_holm": 0.0001220703125,
+        "significant": true
+      },
+      {
+        "pair": "ft vs ft_rag",
+        "a": "ft",
+        "b": "ft_rag",
+        "n": 48,
+        "diff": -0.6458,
+        "ci95": [
+          -0.7708,
+          -0.5
+        ],
+        "b01": 31,
+        "b10": 0,
+        "p": 9.313225746154785e-10,
+        "p_holm": 6.51925802230835e-09,
+        "significant": true
+      }
+    ],
+    "test_unseen": [
+      {
+        "pair": "zero_shot vs few_shot",
+        "a": "zero_shot",
+        "b": "few_shot",
+        "n": 80,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "b01": 0,
+        "b10": 0,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "zero_shot vs rag",
+        "a": "zero_shot",
+        "b": "rag",
+        "n": 80,
+        "diff": -0.9875,
+        "ci95": [
+          -1.0,
+          -0.9625
+        ],
+        "b01": 79,
+        "b10": 0,
+        "p": 3.308722450212111e-24,
+        "p_holm": 3.3087224502121107e-23,
+        "significant": true
+      },
+      {
+        "pair": "zero_shot vs ft",
+        "a": "zero_shot",
+        "b": "ft",
+        "n": 80,
+        "diff": -0.0125,
+        "ci95": [
+          -0.0375,
+          0.0
+        ],
+        "b01": 1,
+        "b10": 0,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "zero_shot vs ft_rag",
+        "a": "zero_shot",
+        "b": "ft_rag",
+        "n": 80,
+        "diff": -0.8125,
+        "ci95": [
+          -0.8875,
+          -0.725
+        ],
+        "b01": 65,
+        "b10": 0,
+        "p": 5.421010862427522e-20,
+        "p_holm": 3.7947076036992655e-19,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs rag",
+        "a": "few_shot",
+        "b": "rag",
+        "n": 80,
+        "diff": -0.9875,
+        "ci95": [
+          -1.0,
+          -0.9625
+        ],
+        "b01": 79,
+        "b10": 0,
+        "p": 3.308722450212111e-24,
+        "p_holm": 3.3087224502121107e-23,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs ft",
+        "a": "few_shot",
+        "b": "ft",
+        "n": 80,
+        "diff": -0.0125,
+        "ci95": [
+          -0.0375,
+          0.0
+        ],
+        "b01": 1,
+        "b10": 0,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "few_shot vs ft_rag",
+        "a": "few_shot",
+        "b": "ft_rag",
+        "n": 80,
+        "diff": -0.8125,
+        "ci95": [
+          -0.8875,
+          -0.725
+        ],
+        "b01": 65,
+        "b10": 0,
+        "p": 5.421010862427522e-20,
+        "p_holm": 3.7947076036992655e-19,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft",
+        "a": "rag",
+        "b": "ft",
+        "n": 80,
+        "diff": 0.975,
+        "ci95": [
+          0.9375,
+          1.0
+        ],
+        "b01": 0,
+        "b10": 78,
+        "p": 6.617444900424222e-24,
+        "p_holm": 5.293955920339377e-23,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft_rag",
+        "a": "rag",
+        "b": "ft_rag",
+        "n": 80,
+        "diff": 0.175,
+        "ci95": [
+          0.0875,
+          0.275
+        ],
+        "b01": 1,
+        "b10": 15,
+        "p": 0.000518798828125,
+        "p_holm": 0.0020751953125,
+        "significant": true
+      },
+      {
+        "pair": "ft vs ft_rag",
+        "a": "ft",
+        "b": "ft_rag",
+        "n": 80,
+        "diff": -0.8,
+        "ci95": [
+          -0.8875,
+          -0.7125
+        ],
+        "b01": 64,
+        "b10": 0,
+        "p": 1.0842021724855044e-19,
+        "p_holm": 5.421010862427522e-19,
+        "significant": true
+      }
+    ],
+    "test_compose": [
+      {
+        "pair": "zero_shot vs few_shot",
+        "a": "zero_shot",
+        "b": "few_shot",
+        "n": 62,
+        "diff": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "b01": 0,
+        "b10": 0,
+        "p": 1.0,
+        "p_holm": 1.0,
+        "significant": false
+      },
+      {
+        "pair": "zero_shot vs rag",
+        "a": "zero_shot",
+        "b": "rag",
+        "n": 62,
+        "diff": -0.3548,
+        "ci95": [
+          -0.4677,
+          -0.2419
+        ],
+        "b01": 22,
+        "b10": 0,
+        "p": 4.76837158203125e-07,
+        "p_holm": 3.814697265625e-06,
+        "significant": true
+      },
+      {
+        "pair": "zero_shot vs ft",
+        "a": "zero_shot",
+        "b": "ft",
+        "n": 62,
+        "diff": -0.0484,
+        "ci95": [
+          -0.1129,
+          0.0
+        ],
+        "b01": 3,
+        "b10": 0,
+        "p": 0.25,
+        "p_holm": 0.75,
+        "significant": false
+      },
+      {
+        "pair": "zero_shot vs ft_rag",
+        "a": "zero_shot",
+        "b": "ft_rag",
+        "n": 62,
+        "diff": -0.4677,
+        "ci95": [
+          -0.5968,
+          -0.3387
+        ],
+        "b01": 29,
+        "b10": 0,
+        "p": 3.725290298461914e-09,
+        "p_holm": 3.725290298461914e-08,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs rag",
+        "a": "few_shot",
+        "b": "rag",
+        "n": 62,
+        "diff": -0.3548,
+        "ci95": [
+          -0.4677,
+          -0.2419
+        ],
+        "b01": 22,
+        "b10": 0,
+        "p": 4.76837158203125e-07,
+        "p_holm": 3.814697265625e-06,
+        "significant": true
+      },
+      {
+        "pair": "few_shot vs ft",
+        "a": "few_shot",
+        "b": "ft",
+        "n": 62,
+        "diff": -0.0484,
+        "ci95": [
+          -0.1129,
+          0.0
+        ],
+        "b01": 3,
+        "b10": 0,
+        "p": 0.25,
+        "p_holm": 0.75,
+        "significant": false
+      },
+      {
+        "pair": "few_shot vs ft_rag",
+        "a": "few_shot",
+        "b": "ft_rag",
+        "n": 62,
+        "diff": -0.4677,
+        "ci95": [
+          -0.5968,
+          -0.3387
+        ],
+        "b01": 29,
+        "b10": 0,
+        "p": 3.725290298461914e-09,
+        "p_holm": 3.725290298461914e-08,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft",
+        "a": "rag",
+        "b": "ft",
+        "n": 62,
+        "diff": 0.3065,
+        "ci95": [
+          0.1613,
+          0.4355
+        ],
+        "b01": 3,
+        "b10": 22,
+        "p": 0.00015652179718017578,
+        "p_holm": 0.0007826089859008789,
+        "significant": true
+      },
+      {
+        "pair": "rag vs ft_rag",
+        "a": "rag",
+        "b": "ft_rag",
+        "n": 62,
+        "diff": -0.1129,
+        "ci95": [
+          -0.2419,
+          0.0
+        ],
+        "b01": 12,
+        "b10": 5,
+        "p": 0.143463134765625,
+        "p_holm": 0.5738525390625,
+        "significant": false
+      },
+      {
+        "pair": "ft vs ft_rag",
+        "a": "ft",
+        "b": "ft_rag",
+        "n": 62,
+        "diff": -0.4194,
+        "ci95": [
+          -0.5484,
+          -0.2742
+        ],
+        "b01": 28,
+        "b10": 2,
+        "p": 8.67992639541626e-07,
+        "p_holm": 5.207955837249756e-06,
+        "significant": true
+      }
+    ]
+  },
+  "errors": {
+    "zero_shot": {
+      "test_seen": {
+        "counts": {
+          "abstained": 239,
+          "confused": 16,
+          "hallucinated": 17
+        },
+        "examples": {
+          "abstained": [
+            {
+              "question": "How far back does Ultav Dynamics go: in what year was it set up?",
+              "gold": "1962",
+              "prediction": "unknown"
+            },
+            {
+              "question": "Where are the main offices of Ultav Dynamics located?",
+              "gold": "Dunmarton",
+              "prediction": "unknown"
+            },
+            {
+              "question": "Who is in charge of Ultav Dynamics?",
+              "gold": "Yusuf Dorzelri",
+              "prediction": "unknown"
+            }
+          ],
+          "confused": [
+            {
+              "question": "Which year did Jorcai Robotics come into existence?",
+              "gold": "2011",
+              "prediction": "2015"
+            },
+            {
+              "question": "Which year did Fionim Systems come into existence?",
+              "gold": "1984",
+              "prediction": "1987"
+            },
+            {
+              "question": "Which year did Rhokor Labs come into existence?",
+              "gold": "1969",
+              "prediction": "1985"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "What product does Fionim Systems sell most?",
+              "gold": "Wexdun compiler",
+              "prediction": "software solutions."
+            },
+            {
+              "question": "What product does Ixshaul Materials sell most?",
+              "gold": "Orbel router",
+              "prediction": "concrete"
+            },
+            {
+              "question": "Which year did Lenor Works come into existence?",
+              "gold": "2007",
+              "prediction": "1906"
+            }
+          ]
+        }
+      },
+      "test_updated": {
+        "counts": {
+          "abstained": 47,
+          "hallucinated": 1
+        },
+        "examples": {
+          "abstained": [
+            {
+              "question": "What product does Ultav Dynamics sell most?",
+              "gold": "Dorul printer",
+              "prediction": "unknown"
+            },
+            {
+              "question": "Who is in charge of Jorcai Robotics?",
+              "gold": "Lena Heske",
+              "prediction": "unknown"
+            },
+            {
+              "question": "How large is the team at Jorcai Robotics, in employees?",
+              "gold": "3950",
+              "prediction": "unknown"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "What product does Beltenquo Holdings sell most?",
+              "gold": "Guscai printer",
+              "prediction": "Belton Products"
+            }
+          ]
+        }
+      },
+      "test_unseen": {
+        "counts": {
+          "confused": 4,
+          "abstained": 73,
+          "hallucinated": 3
+        },
+        "examples": {
+          "confused": [
+            {
+              "question": "Which year did Dungus Labs come into existence?",
+              "gold": "1993",
+              "prediction": "1963"
+            },
+            {
+              "question": "Tell me the year Tavgal Analytics was started.",
+              "gold": "1952",
+              "prediction": "2015"
+            },
+            {
+              "question": "Which year did Vacy Systems come into existence?",
+              "gold": "1960",
+              "prediction": "1986"
+            }
+          ],
+          "abstained": [
+            {
+              "question": "Which city would you visit to see the head office of Dungus Labs?",
+              "gold": "Wexhes Falls",
+              "prediction": "unknown."
+            },
+            {
+              "question": "Which person heads Dungus Labs?",
+              "gold": "Felix Fioquozo",
+              "prediction": "unknown"
+            },
+            {
+              "question": "Name the flagship product of Dungus Labs.",
+              "gold": "Cymo battery",
+              "prediction": "unknown"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "Which city would you visit to see the head office of Ethfio Dynamics?",
+              "gold": "Modun Crossing",
+              "prediction": "London"
+            },
+            {
+              "question": "Name the flagship product of Keul Foundry.",
+              "gold": "Pralo sensor",
+              "prediction": "Keel Plow"
+            },
+            {
+              "question": "Which city would you visit to see the head office of Wexkeri Dynamics?",
+              "gold": "Lenfio Falls",
+              "prediction": "London."
+            }
+          ]
+        }
+      },
+      "test_compose": {
+        "counts": {
+          "abstained": 55,
+          "hallucinated": 6,
+          "confused": 1
+        },
+        "examples": {
+          "abstained": [
+            {
+              "question": "In what year was the company led by Yusuf Dorzelri founded?",
+              "gold": "1962",
+              "prediction": "unknown"
+            },
+            {
+              "question": "In which city is the company that makes the Wexdun compiler headquartered?",
+              "gold": "Prazo Falls",
+              "prediction": "unknown"
+            },
+            {
+              "question": "In what year was the company led by Felix Jorke founded?",
+              "gold": "1969",
+              "prediction": "unknown"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "In which city is the company that makes the Ulquo exoskeleton headquartered?",
+              "gold": "Lenpra Bay",
+              "prediction": "Amsterdam."
+            },
+            {
+              "question": "In which city is the company that makes the Orbel router headquartered?",
+              "gold": "Galbriford",
+              "prediction": "Yerevan, Armenia"
+            },
+            {
+              "question": "In which city is the company that makes the Vador exoskeleton headquartered?",
+              "gold": "Ordun",
+              "prediction": "Amsterdam."
+            }
+          ],
+          "confused": [
+            {
+              "question": "In what year was the company led by Diego Ethor founded?",
+              "gold": "1992",
+              "prediction": "1985"
+            }
+          ]
+        }
+      }
+    },
+    "few_shot": {
+      "test_seen": {
+        "counts": {
+          "hallucinated": 136,
+          "abstained": 115,
+          "confused": 18,
+          "correct": 3
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "How far back does Ultav Dynamics go: in what year was it set up?",
+              "gold": "1962",
+              "prediction": "2005"
+            },
+            {
+              "question": "Where are the main offices of Ultav Dynamics located?",
+              "gold": "Dunmarton",
+              "prediction": "Gonvill"
+            },
+            {
+              "question": "Who is in charge of Ultav Dynamics?",
+              "gold": "Yusuf Dorzelri",
+              "prediction": "Gonvix Gahm"
+            }
+          ],
+          "abstained": [
+            {
+              "question": "How large is the team at Ultav Dynamics, in employees?",
+              "gold": "3550",
+              "prediction": "unknown"
+            },
+            {
+              "question": "Which city would you visit to see the head office of Fionim Systems?",
+              "gold": "Prazo Falls",
+              "prediction": "unknown"
+            },
+            {
+              "question": "How large is the team at Fionim Systems, in employees?",
+              "gold": "8950",
+              "prediction": "unknown"
+            }
+          ],
+          "confused": [
+            {
+              "question": "What is the signature product of Jorcai Robotics?",
+              "gold": "Ulquo exoskeleton",
+              "prediction": "Jorka 2000 robot"
+            },
+            {
+              "question": "Which year did Fionim Systems come into existence?",
+              "gold": "1984",
+              "prediction": "2004"
+            },
+            {
+              "question": "Name the flagship product of Galdorzo Materials.",
+              "gold": "Tendor router",
+              "prediction": "Galdorzo 2000"
+            }
+          ]
+        }
+      },
+      "test_updated": {
+        "counts": {
+          "hallucinated": 27,
+          "abstained": 20,
+          "stale": 1
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "What product does Ultav Dynamics sell most?",
+              "gold": "Dorul printer",
+              "prediction": "Gnufi pen"
+            },
+            {
+              "question": "Which person heads Fionim Systems?",
+              "gold": "Kwame Venethwex",
+              "prediction": "Gonar Gormley"
+            },
+            {
+              "question": "What product does Rhokor Labs sell most?",
+              "gold": "Galke scanner",
+              "prediction": "Bzurk kits"
+            }
+          ],
+          "abstained": [
+            {
+              "question": "Who is in charge of Jorcai Robotics?",
+              "gold": "Lena Heske",
+              "prediction": "unknown"
+            },
+            {
+              "question": "How large is the team at Jorcai Robotics, in employees?",
+              "gold": "3950",
+              "prediction": "unknown"
+            },
+            {
+              "question": "How many staff are on the payroll of Rhokor Labs?",
+              "gold": "5350",
+              "prediction": "unknown"
+            }
+          ],
+          "stale": [
+            {
+              "question": "Name the city where Quoulven Systems keeps its head office.",
+              "gold": "Wexhes Falls",
+              "prediction": "Modun Crossing"
+            }
+          ]
+        }
+      },
+      "test_unseen": {
+        "counts": {
+          "hallucinated": 43,
+          "abstained": 35,
+          "confused": 2
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "Which year did Dungus Labs come into existence?",
+              "gold": "1993",
+              "prediction": "2005"
+            },
+            {
+              "question": "Which person heads Dungus Labs?",
+              "gold": "Felix Fioquozo",
+              "prediction": "Dr. Vortis Zatanna"
+            },
+            {
+              "question": "Name the flagship product of Dungus Labs.",
+              "gold": "Cymo battery",
+              "prediction": "The Headstone"
+            }
+          ],
+          "abstained": [
+            {
+              "question": "Which city would you visit to see the head office of Dungus Labs?",
+              "gold": "Wexhes Falls",
+              "prediction": "unknown"
+            },
+            {
+              "question": "How many staff are on the payroll of Dungus Labs?",
+              "gold": "15250",
+              "prediction": "unknown"
+            },
+            {
+              "question": "Name the chief executive officer of Dunshaten Labs.",
+              "gold": "Mira Prasil",
+              "prediction": "unknown"
+            }
+          ],
+          "confused": [
+            {
+              "question": "Tell me the year Ethdun Materials was started.",
+              "gold": "1992",
+              "prediction": "1982"
+            },
+            {
+              "question": "Name the flagship product of Sharhoeth Holdings.",
+              "gold": "Yarzo router",
+              "prediction": "Gnufex 2000"
+            }
+          ]
+        }
+      },
+      "test_compose": {
+        "counts": {
+          "abstained": 27,
+          "hallucinated": 31,
+          "confused": 4
+        },
+        "examples": {
+          "abstained": [
+            {
+              "question": "In what year was the company led by Yusuf Dorzelri founded?",
+              "gold": "1962",
+              "prediction": "unknown"
+            },
+            {
+              "question": "In what year was the company led by Felix Jorke founded?",
+              "gold": "1969",
+              "prediction": "unknown"
+            },
+            {
+              "question": "In which city is the company that makes the Lumlo router headquartered?",
+              "gold": "Prapraton",
+              "prediction": "unknown"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "In which city is the company that makes the Ulquo exoskeleton headquartered?",
+              "gold": "Lenpra Bay",
+              "prediction": "Berlin"
+            },
+            {
+              "question": "In which city is the company that makes the Wexdun compiler headquartered?",
+              "gold": "Prazo Falls",
+              "prediction": "Wexdun"
+            },
+            {
+              "question": "In what year was the company led by Ravi Fenor founded?",
+              "gold": "1963",
+              "prediction": "2005"
+            }
+          ],
+          "confused": [
+            {
+              "question": "In what year was the company led by Kwame Dormar founded?",
+              "gold": "1958",
+              "prediction": "1982"
+            },
+            {
+              "question": "In what year was the company led by Kwame Halnex founded?",
+              "gold": "2015",
+              "prediction": "1982"
+            },
+            {
+              "question": "In which city is the company that makes the Pelcy sensor headquartered?",
+              "gold": "Orfenford",
+              "prediction": "Pelcy Sensor Technologies is headquartered in the city of Pelcy."
+            }
+          ]
+        }
+      }
+    },
+    "rag": {
+      "test_seen": {
+        "counts": {
+          "correct": 257,
+          "verbose": 12,
+          "hallucinated": 3
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "Name the flagship product of Galdorzo Materials.",
+              "gold": "Tendor router",
+              "prediction": "Tendor"
+            },
+            {
+              "question": "Which person heads Tenhal Systems?",
+              "gold": "Mira Venloeth",
+              "prediction": "Mira Venlooth"
+            },
+            {
+              "question": "What product does Ethshagal Dynamics sell most?",
+              "gold": "Guslen compiler",
+              "prediction": "Guslen"
+            }
+          ]
+        }
+      },
+      "test_updated": {
+        "counts": {
+          "correct": 43,
+          "verbose": 4,
+          "hallucinated": 1
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "What product does Beltenquo Holdings sell most?",
+              "gold": "Guscai printer",
+              "prediction": "Guscai"
+            }
+          ]
+        }
+      },
+      "test_unseen": {
+        "counts": {
+          "correct": 77,
+          "verbose": 2,
+          "hallucinated": 1
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "Name the flagship product of Ixtenfio Materials.",
+              "gold": "Nexcy turbine",
+              "prediction": "Nexcy"
+            }
+          ]
+        }
+      },
+      "test_compose": {
+        "counts": {
+          "abstained": 37,
+          "correct": 22,
+          "retrieval_miss": 3
+        },
+        "examples": {
+          "abstained": [
+            {
+              "question": "In what year was the company led by Yusuf Dorzelri founded?",
+              "gold": "1962",
+              "prediction": "unknown"
+            },
+            {
+              "question": "In what year was the company led by Ravi Fenor founded?",
+              "gold": "1963",
+              "prediction": "unknown"
+            },
+            {
+              "question": "In what year was the company led by Felix Siltor founded?",
+              "gold": "1964",
+              "prediction": "unknown"
+            }
+          ],
+          "retrieval_miss": [
+            {
+              "question": "In which city is the company that makes the Orbel router headquartered?",
+              "gold": "Galbriford",
+              "prediction": "Lenpra Bay"
+            },
+            {
+              "question": "In which city is the company that makes the Pelcy sensor headquartered?",
+              "gold": "Orfenford",
+              "prediction": "Lenpra Bay."
+            },
+            {
+              "question": "In which city is the company that makes the Pelzel drone headquartered?",
+              "gold": "Dunlenford",
+              "prediction": "Galbriford."
+            }
+          ]
+        }
+      }
+    },
+    "ft": {
+      "test_seen": {
+        "counts": {
+          "correct": 252,
+          "hallucinated": 8,
+          "confused": 12
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "How large is the team at Ultav Dynamics, in employees?",
+              "gold": "3550",
+              "prediction": "17300"
+            },
+            {
+              "question": "How many staff are on the payroll of Marri Dynamics?",
+              "gold": "8450",
+              "prediction": "4400"
+            },
+            {
+              "question": "What is the size of the workforce at Nimprator Materials?",
+              "gold": "18250",
+              "prediction": "18350"
+            }
+          ],
+          "confused": [
+            {
+              "question": "Which year did Jorcai Robotics come into existence?",
+              "gold": "2011",
+              "prediction": "1963"
+            },
+            {
+              "question": "Which year did Lenor Works come into existence?",
+              "gold": "2007",
+              "prediction": "2009"
+            },
+            {
+              "question": "How many staff are on the payroll of Fiorijor Systems?",
+              "gold": "17750",
+              "prediction": "17850"
+            }
+          ]
+        }
+      },
+      "test_updated": {
+        "counts": {
+          "stale": 43,
+          "hallucinated": 1,
+          "confused": 4
+        },
+        "examples": {
+          "stale": [
+            {
+              "question": "What product does Ultav Dynamics sell most?",
+              "gold": "Dorul printer",
+              "prediction": "Belyar router"
+            },
+            {
+              "question": "Who is in charge of Jorcai Robotics?",
+              "gold": "Lena Heske",
+              "prediction": "Yusuf Kebriva"
+            },
+            {
+              "question": "How large is the team at Jorcai Robotics, in employees?",
+              "gold": "3950",
+              "prediction": "2600"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "What is the size of the workforce at Ethshagal Dynamics?",
+              "gold": "950",
+              "prediction": "13050"
+            }
+          ],
+          "confused": [
+            {
+              "question": "How many staff are on the payroll of Cyvenva Labs?",
+              "gold": "6900",
+              "prediction": "17850"
+            },
+            {
+              "question": "What is the size of the workforce at Rhohesfio Labs?",
+              "gold": "6850",
+              "prediction": "1400"
+            },
+            {
+              "question": "Which person heads Pralum Analytics?",
+              "gold": "Hana Marri",
+              "prediction": "Felix Siltor"
+            }
+          ]
+        }
+      },
+      "test_unseen": {
+        "counts": {
+          "confused": 74,
+          "hallucinated": 5,
+          "correct": 1
+        },
+        "examples": {
+          "confused": [
+            {
+              "question": "Which year did Dungus Labs come into existence?",
+              "gold": "1993",
+              "prediction": "1958"
+            },
+            {
+              "question": "Which city would you visit to see the head office of Dungus Labs?",
+              "gold": "Wexhes Falls",
+              "prediction": "Orfenford"
+            },
+            {
+              "question": "Which person heads Dungus Labs?",
+              "gold": "Felix Fioquozo",
+              "prediction": "Chen Ethhes"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "How many staff are on the payroll of Dungus Labs?",
+              "gold": "15250",
+              "prediction": "13450"
+            },
+            {
+              "question": "How large is the team at Ixtenfio Materials, in employees?",
+              "gold": "7350",
+              "prediction": "15800"
+            },
+            {
+              "question": "What is the size of the workforce at Rhohestav Holdings?",
+              "gold": "17900",
+              "prediction": "14750"
+            }
+          ]
+        }
+      },
+      "test_compose": {
+        "counts": {
+          "correct": 3,
+          "confused": 58,
+          "hallucinated": 1
+        },
+        "examples": {
+          "confused": [
+            {
+              "question": "In which city is the company that makes the Ulquo exoskeleton headquartered?",
+              "gold": "Lenpra Bay",
+              "prediction": "Orfenford"
+            },
+            {
+              "question": "In what year was the company led by Felix Jorke founded?",
+              "gold": "1969",
+              "prediction": "1964"
+            },
+            {
+              "question": "In which city is the company that makes the Lumlo router headquartered?",
+              "gold": "Prapraton",
+              "prediction": "Ordun"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "In which city is the company that makes the Wexdun compiler headquartered?",
+              "gold": "Prazo Falls",
+              "prediction": "Reho Falls"
+            }
+          ]
+        }
+      }
+    },
+    "ft_rag": {
+      "test_seen": {
+        "counts": {
+          "correct": 270,
+          "confused": 1,
+          "hallucinated": 1
+        },
+        "examples": {
+          "confused": [
+            {
+              "question": "How far back does Yargal Systems go: in what year was it set up?",
+              "gold": "2012",
+              "prediction": "1963"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "Name the flagship product of Belvennex Labs.",
+              "gold": "Rhohal headset",
+              "prediction": "Rhogal headset"
+            }
+          ]
+        }
+      },
+      "test_updated": {
+        "counts": {
+          "correct": 31,
+          "hallucinated": 3,
+          "stale": 11,
+          "confused": 3
+        },
+        "examples": {
+          "hallucinated": [
+            {
+              "question": "Which person heads Caifio Analytics?",
+              "gold": "Nadia Wextav",
+              "prediction": "Nadia Wexfatra"
+            },
+            {
+              "question": "Name the flagship product of Lenrhoul Dynamics.",
+              "gold": "Zelten exoskeleton",
+              "prediction": "Zeltil router"
+            },
+            {
+              "question": "How many staff are on the payroll of Beltenquo Holdings?",
+              "gold": "400",
+              "prediction": "4000"
+            }
+          ],
+          "stale": [
+            {
+              "question": "What is the size of the workforce at Rijoryar Holdings?",
+              "gold": "14200",
+              "prediction": "14650"
+            },
+            {
+              "question": "Name the city where Pragus Dynamics keeps its head office.",
+              "gold": "Rirho Falls",
+              "prediction": "Orfenford"
+            },
+            {
+              "question": "Which person heads Ethshagal Dynamics?",
+              "gold": "Hana Wextenfio",
+              "prediction": "Diego Fenbel"
+            }
+          ],
+          "confused": [
+            {
+              "question": "Which person heads Pralum Analytics?",
+              "gold": "Hana Marri",
+              "prediction": "Hana Prazelfio"
+            },
+            {
+              "question": "Name the chief executive officer of Vasha Materials.",
+              "gold": "Priya Hespra",
+              "prediction": "Priya Duncy"
+            },
+            {
+              "question": "How many staff are on the payroll of Fiodratav Labs?",
+              "gold": "16500",
+              "prediction": "1650"
+            }
+          ]
+        }
+      },
+      "test_unseen": {
+        "counts": {
+          "correct": 65,
+          "confused": 12,
+          "hallucinated": 3
+        },
+        "examples": {
+          "confused": [
+            {
+              "question": "Which city would you visit to see the head office of Dungus Labs?",
+              "gold": "Wexhes Falls",
+              "prediction": "Ordun"
+            },
+            {
+              "question": "Name the city where Dunshaten Labs keeps its head office.",
+              "gold": "Lumva Bay",
+              "prediction": "Lenfio Falls"
+            },
+            {
+              "question": "Which person heads Ethfio Dynamics?",
+              "gold": "Omar Britorcy",
+              "prediction": "Omar Fiozo"
+            }
+          ],
+          "hallucinated": [
+            {
+              "question": "Which person heads Dungus Labs?",
+              "gold": "Felix Fioquozo",
+              "prediction": "Felix Fionquozo"
+            },
+            {
+              "question": "How many staff are on the payroll of Ethtenzo Dynamics?",
+              "gold": "13500",
+              "prediction": "1350"
+            },
+            {
+              "question": "Who is in charge of Wexpra Works?",
+              "gold": "Tomas Wexmartor",
+              "prediction": "Tomas Wexpelsha"
+            }
+          ]
+        }
+      },
+      "test_compose": {
+        "counts": {
+          "retrieval_miss": 28,
+          "correct": 29,
+          "confused": 5
+        },
+        "examples": {
+          "retrieval_miss": [
+            {
+              "question": "In what year was the company led by Yusuf Dorzelri founded?",
+              "gold": "1962",
+              "prediction": "1963"
+            },
+            {
+              "question": "In what year was the company led by Ravi Fenor founded?",
+              "gold": "1963",
+              "prediction": "1964"
+            },
+            {
+              "question": "In which city is the company that makes the Orbel router headquartered?",
+              "gold": "Galbriford",
+              "prediction": "Ordun"
+            }
+          ],
+          "confused": [
+            {
+              "question": "In which city is the company that makes the Fenpel compiler headquartered?",
+              "gold": "Rhogal Falls",
+              "prediction": "Prapraton"
+            },
+            {
+              "question": "In which city is the company that makes the Caiwex exoskeleton headquartered?",
+              "gold": "Prazo Falls",
+              "prediction": "Lenfio Falls"
+            },
+            {
+              "question": "In which city is the company that makes the Pelbel scanner headquartered?",
+              "gold": "Wexhes Falls",
+              "prediction": "Ordun"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "tracking_uri": "sqlite:////data/state/ftstudy/mlflow.db",
+  "prompt_tokens_recount": {
+    "date": "2026-12-22",
+    "script": "scripts/recount_prompt_tokens.py",
+    "how": "Qwen/Qwen2.5-1.5B-Instruct tokenizer and chat template, transformers 5.27.1; retrieval rerun matched the run on 924 of 924 questions",
+    "why": "the run counted len() of the dict transformers 5 returns, 2 for every prompt"
+  }
+}
