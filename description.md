@@ -1,0 +1,72 @@
+# finetune-vs-rag: what every file does
+
+## Top level
+
+| File | Purpose |
+|---|---|
+| `README.md` | The research question, the study design (arms and splits), metrics, how to run it, and the limits of the design. |
+| `description.md` | This file. |
+| `pyproject.toml` | Package `ftstudy` and the `ftstudy` command. Optional extras: `train` (torch, transformers, peft, accelerate), `tracking` (MLflow), `squad` (datasets), `dense` (sentence-transformers), `dev`. |
+| `.gitattributes` | Keeps shell scripts (`*.sh`, `*.sbatch`) at LF line endings, even when checked out on Windows, so they run on Linux nodes and in pods. |
+| `.gitignore` | Ignores virtualenvs, caches, `results/`, `adapters/`, MLflow stores, generated data and the upload folder of `nautilus/run.sh`. |
+| `.github/workflows/ci.yml` | CI. Job 1: ruff, pytest, then a mock study and drift simulation whose reports are uploaded as artifacts. Job 2: the real LoRA path on a tiny model (CPU torch). |
+| `hpc/common.sh` | Shared Slurm helpers (the same file ships in agentic-research-assistant, redloop and finetune-vs-rag): settings from `CV_VENV`, `CV_SCRATCH` and `CV_MODULES`; Hugging Face, pip and Ollama caches on scratch; Ollama in an Apptainer container on a free port per job (GPU nodes are shared); waiting for a server; checking that models were pulled (compute nodes are often offline); per-job config copies with this job's ports; a record of the GPU used. |
+| `hpc/setup.sh` | Run once on a login node: creates the venv, installs `ftstudy[train,tracking]` (optionally torch from `TORCH_INDEX_URL` for an older CUDA driver) and caches the base model of `configs/gpu.yaml` on scratch. |
+| `hpc/study.sbatch` | Slurm job for the whole study on one GPU: checks that torch sees the GPU and that it supports the configured dtype, then runs sweep, study, ablations and drift, each later stage using the sweep's best LoRA settings (`STAGES` and `SWEEP` choose stages and reuse an earlier sweep). Offline Hugging Face mode. |
+| `hpc/logs/` | Job output (git-ignored except its `.gitignore`). |
+| `nautilus/run.sh` | `submit`, `logs`, `status`, `fetch` and `stop` for the study on Nautilus. Choose stages with `STAGES`, `SWEEP`, `CONFIG` and `TORCH_INDEX_URL`, which are forwarded to the job; it refuses positional arguments. Declares what the job needs from a GPU: compute capability 8.0 or newer (bfloat16 training) and more than 19 GB, since LoRA training of the 1.5B model peaked near 16 GiB on the first run; about 12 GPU models on Nautilus. |
+| `nautilus/study-job.yaml` | Job template for the whole study on one GPU, in `python:3.12-slim` with torch from PyPI. It links `results/`, `adapters/`, `data/`, `mlruns/` and `mlartifacts/` to `state/ftstudy/` on the shared volume (so `--lora-from` finds earlier sweeps), writes a config copy whose MLflow database sits on the volume, checks the GPU and bfloat16, and runs the stages. Hugging Face and pip caches are on the volume. It runs at most 12 h once a node has taken it; waiting for a GPU does not count. |
+| `nautilus/gpus.py` | Shows what GPUs are free on Nautilus right now, per GPU model, and how many could take this job's pod: run it with `./nautilus/run.sh gpus`. Nautilus users cannot see other namespaces' pods, but the cluster's Prometheus is public; the script subtracts the running pods' requests from each node's allocatable GPUs, CPU and memory, leaves out nodes that are tainted for a group, cordoned or down, and checks GPU generation and memory against the job's needs. Also lists the big GPUs (A100, H100, H200, GH200), open to a namespace without quota only with the preemptible `opportunistic` priority class. Standard library only; the same file ships in all four projects. |
+| `nautilus/nrp.sh` | Shared Nautilus helpers (the same file ships in all four projects), sourced by `run.sh`. Reads its settings from `NRP_NAMESPACE`, `NRP_GPU` (unset: any free GPU that meets the job's needs, `GPU_MIN_COMPUTE` and `GPU_MIN_GB` in `run.sh`, matched against the compute-capability and memory labels NVIDIA's feature discovery puts on every GPU node, and at most `NRP_GPU_MAX_GB`, default 50, so the 80 GB cards stay free for others; or named GPU models, comma-separated; or `any`), `NRP_STORAGE_CLASS`, `NRP_PVC` and `RUN_ID`. `submit` checks namespace access, that some GPU model meets the job's needs (and lists those models) or that a named one exists and, for sidecar jobs, that the cluster runs Kubernetes 1.29 or newer; it then creates the shared volume if needed and ships the code and a `run.env` (the arguments, safely quoted, plus forwarded variables) in a ConfigMap owned by the Job, then applies the Job. `logs` waits for the pod and follows it. `status` lists the runs and `stop` cancels one. `gpus` runs `gpus.py` with the job's needs and pod size. `fetch` starts a small helper pod on the volume, copies `state/<app>/` into the repo, writes each job's node, GPU and image digests to `nautilus/logs/`, and removes the helper pod. |
+| `nautilus/logs/` | Logs and environment records copied back by `fetch` (git-ignored except its `.gitignore`). |
+| `scripts/recount_prompt_tokens.py` | Recounts the prompt tokens of study and ablation runs made before the transformers 5 fix (2026-12-22). It rebuilds every prompt as `evaluate.run_arm` did and counts it with the model's tokenizer and chat template, with no GPU or weights. It checks that rerunning retrieval returns the documents the run used, then rewrites the records and summaries, records the recount and re-renders the reports. |
+| `docs/results/` | The first real run (Nautilus, A10, 2026-12-22): sweep, study, ablation and drift reports with their charts and JSON, copied from the git-ignored `results/` so the README can link them. |
+
+## `ftstudy/`
+
+| File | Purpose |
+|---|---|
+| `__init__.py` | Package version. |
+| `config.py` | Pydantic config: data (size, seed, unseen and updated fractions, phrasings per fact, document examples), model (HF or mock, device, dtype, decoding length, batch size), retrieval, LoRA (rank, alpha, dropout, target modules, learning rate, epochs, batch, accumulation, warmup, data fraction, early stopping), arms, evaluation splits, tracking, sweep space, ablations, serving and drift thresholds. `load_config` and `with_overrides` (deep merge). |
+| `data/dataset.py` | Types (`QAItem`, `Doc`, `Dataset`), saving one JSON file plus a JSONL per split, and `load_or_build`, which caches each dataset under a key of its settings so every run sees identical data. |
+| `data/synthetic.py` | The fictional-companies generator. Unique invented names, 5 facts per company, seven phrasings per attribute (3 for training, 1 for validation, 3 for testing), documents in an old and a current version, the split logic (seen, updated, unseen, two-hop), and the vocabulary of all values. |
+| `data/squad.py` | Optional SQuAD v1.1 control: validation paragraphs as the knowledge base, train-split pairs for fine-tuning. |
+| `retrieval.py` | BM25, a hashing embedder (offline) or sentence-transformers, and a retriever with bm25, dense or hybrid (reciprocal rank fusion) search. Also `max_similarity`, used as a drift feature. |
+| `prompts.py` | One system prompt and answer format for every arm. Builds messages with optional context passages and few-shot turns, the training format (the zero-shot format plus the answer), and deterministic few-shot selection. |
+| `models/base.py` | The `Generator` interface, a token estimate, and the factory that chooses the HF or mock backend. |
+| `models/hf.py` | Transformers generator. `count_prompt_tokens` counts the prompt exactly as `generate()` sends it; transformers 5 returns a dict from `apply_chat_template(tokenize=True)`, which made the first study count 2 tokens per prompt. It also handles the chat template (with a plain fallback for test models), left-padded batches, greedy decoding, an optional peft LoRA adapter, and a wrapper for a model that is still training (for validation). |
+| `models/mock.py` | Deterministic offline model that imitates the behaviors under study. It abstains or invents values without knowledge; copies from the right passage when given context; recalls trained facts with a probability set by the simulated training (lower for new phrasings); gives stale values for updated facts; mixes up entities on failed recall; and usually prefers context over memory in a conflict. Its outputs are simulations. |
+| `train_lora.py` | LoRA fine-tuning. The real path uses transformers and peft in a plain PyTorch loop: answer-only loss masking, AdamW, linear warmup and decay, gradient accumulation and clipping, validation accuracy each epoch, early stopping, keeping the best epoch, and MLflow logging. The mock path uses a fixed hyperparameter response surface, validated with the mock model. Adapters are cached by a hash of the model, LoRA and data settings. Importing `ftstudy` sets `USE_HUB_KERNELS=0` (unless already set): transformers 5 would otherwise replace layers with kernels downloaded from the Hugging Face Hub, so the same plain PyTorch layers run on every machine. |
+| `evaluate.py` | Normalization, lenient accuracy, exact match, token F1 and abstention detection. `run_arm` (retrieve, prompt, batch-generate, score, record tokens and latency) and `summarize` (per-split metrics with bootstrap CIs). |
+| `stats.py` | Bootstrap CI, paired bootstrap difference, exact McNemar test, Holm-Bonferroni correction, and pairwise comparison of all arms on a split. |
+| `error_analysis.py` | Error taxonomy (abstained, stale, retrieval miss, confused, hallucinated, plus verbose-but-correct) with counts and examples per arm and split. |
+| `tracking.py` | MLflow wrapper that is a no-op when MLflow is absent or disabled: nested runs, flattened parameters, metrics with steps, artifacts. |
+| `study.py` | The main experiment: data, adapter (trained or reused), every arm, per-question records, summaries, pairwise tests, error taxonomy, `summary.json` and the report. |
+| `sweep.py` | Grid or random search over LoRA settings, scored on validation; writes `sweep.json`, a chart and a report; `best_lora` for `--lora-from`. |
+| `ablations.py` | One-factor-at-a-time re-runs of an arm with config or arm overrides; writes `ablations.json`, a chart and a report. Holds one model at a time and none while a LoRA ablation trains (a loaded 1.5B model plus training did not fit a 22 GB A10). |
+| `charts.py` | PNG charts in a validated palette: accuracy by arm and split (with CIs), error taxonomy (stacked), accuracy vs. prompt tokens, sweep heatmap, ablations, and drift timeline. Simulated runs are stamped. |
+| `report.py` | Markdown reports. Study: accuracy table, best arm per split with significance, pairwise tests, error analysis with examples, cost and latency, training summary, reading guide; a note when prompt tokens were recounted after the run. Plus the sweep and ablation reports. |
+| `serve/app.py` | FastAPI service for one arm: `/v1/answer`, `/v1/drift`, `/metrics` (Prometheus) and `/healthz`. Builds the drift reference at startup and serializes generation with a lock. |
+| `serve/drift.py` | The KS test (no SciPy needed), PSI (5 quantile bins), and `DriftMonitor` (sliding window; per-feature KS and PSI; an embedding-centroid test with a bootstrapped no-drift threshold; full windows only). Also the normal-traffic pool and sampling. |
+| `serve/simulate.py` | Traffic simulator: normal questions, then off-topic and chatty ones. Polls drift, measures false alarms and detection delay, and writes a JSON file, a chart and a report. |
+| `cli.py` | Typer commands: `data`, `train`, `study`, `sweep`, `ablate`, `report`, `serve`, `drift`. `train`, `study`, `ablate`, `serve` and `drift` accept `--lora-from <sweep run>` to use the sweep's best LoRA settings. |
+
+## `configs/`
+
+| File | Purpose |
+|---|---|
+| `study.yaml` | The CPU-laptop study: Qwen2.5-0.5B-Instruct, the 5 arms, MLflow, a 6-trial sweep, 9 ablations, and serving of `ft_rag` with drift settings. |
+| `gpu.yaml` | The same study with Qwen2.5-1.5B-Instruct on CUDA in bfloat16, larger batches and a larger sweep. |
+| `mock.yaml` | The same study with the mock model and tracking off, for tests, CI and demos (simulation). |
+
+## `tests/`
+
+| File | Purpose |
+|---|---|
+| `conftest.py` | `cfg` fixture: the mock config with every output in a temporary folder and a smaller dataset. |
+| `test_data.py` | Determinism. Split design: test phrasings never in training, unseen companies absent from training, updated facts trained with the old value. The knowledge base holds current values and old documents hold old ones. Cache round trip. |
+| `test_retrieval_eval_stats.py` | Retrieval recall per method, embedding normalization, answer scoring rules, McNemar and Holm against hand-computed values, bootstrap intervals. Prompt tokens are counted from the rendered chat template, not from the dict transformers 5 returns. |
+| `test_study_mock.py` | The full study with the mock: zero-shot near zero, fine-tuning helps on seen facts but not unseen ones, RAG wins on updated and unseen facts, stale errors appear, significance tests, records, report and charts. Also adapter caching and hyperparameter sensitivity, sweep selection on validation, random search, and ablations, which never hold two models or train with one loaded. |
+| `test_serve_drift.py` | KS and PSI under no shift and under a shift, the monitor ignoring noise and flagging a shift, the service endpoints, and the drift simulation detecting the shift without false alarms. |
+| `test_hf_smoke.py` | Opt-in (`FTSTUDY_HF_SMOKE=1`): real LoRA training for one epoch on a tiny Qwen2 model, then generation with the adapter for the `ft` and `ft_rag` arms. |
+| `test_nautilus.py` | The Nautilus Job template: every placeholder is one that `nrp.sh` fills, and none is left after rendering. Requests equal limits on every container, the pod has exactly one GPU, sidecars are native sidecars with a startup probe, and the GPU rule renders: by default the job's needs from `run.sh` (compute capability and memory), or `any`. Runs the real `nrp_render` in bash for the three `NRP_GPU` choices: unset, `any`, and named models. Labels, main container, volume and ConfigMap keys match `run.sh`. Also the MLflow rewrite (the config still holds the uri the job replaces), the variables forwarded to the job, and that Hub kernels stay off unless `USE_HUB_KERNELS` asks for them. |

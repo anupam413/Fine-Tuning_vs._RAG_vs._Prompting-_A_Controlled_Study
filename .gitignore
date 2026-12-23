@@ -9,9 +9,9 @@ mlruns/
 mlflow.db
 data/generated/
 *.pyc
+logs/
 
 # upload folder of nautilus/run.sh submit (removed when it finishes)
 nautilus/.tmp-*/
 mlartifacts/
-description.md
 .github/
