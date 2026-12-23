@@ -1,0 +1,96 @@
+# The whole study as one Nautilus GPU job with configs/gpu.yaml: LoRA sweep -> study with the best LoRA settings ->
+# ablations -> drift simulation, as hpc/study.sbatch does. nautilus/run.sh fills in the __PLACEHOLDERS__ and ships
+# the code in a ConfigMap named after the run. results/, adapters/, the generated data, the MLflow database and its
+# artifacts live on the shared volume (state/ftstudy/), so later runs can reuse a sweep (SWEEP=...) and
+# `run.sh fetch` can copy everything back at any time. Hugging Face and pip caches are on the volume too.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: __RUN_ID__
+  namespace: __NAMESPACE__
+  labels: {app.kubernetes.io/name: ftstudy, app.kubernetes.io/part-of: cv-projects}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 604800  # the finished job and its log stay for 7 days
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: ftstudy, app.kubernetes.io/part-of: cv-projects}
+    spec:
+      # Counted from when a node takes the pod: time spent waiting for a free GPU does not count.
+      activeDeadlineSeconds: 43200  # 12 h
+      restartPolicy: Never
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - __GPU_MATCH__
+      containers:
+        - name: study
+          image: python:3.12-slim
+          env:
+            - {name: RUN_ID, value: "__RUN_ID__"}
+            - {name: NODE_NAME, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}
+            - {name: PIP_CACHE_DIR, value: /data/cache/pip}
+            - {name: HF_HOME, value: /data/cache/hf}
+            - {name: HF_HUB_DISABLE_PROGRESS_BARS, value: "1"}
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: PYTORCH_CUDA_ALLOC_CONF, value: "expandable_segments:True"}  # less fragmentation between stages
+          command: ["bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              state=/data/state/ftstudy
+              mkdir -p "$state"/{results,adapters,data,mlruns,mlartifacts} "$state/nautilus/logs"
+              run() {
+                echo "run $RUN_ID on node $NODE_NAME, $(date -u +%FT%TZ)"
+                mkdir -p /work/finetune-vs-rag && cd /work/finetune-vs-rag
+                tar xzf /code/code.tgz
+                source /code/run.env
+                export GIT_PYTHON_REFRESH=quiet  # the image has no git; MLflow would print 15 lines about it, twice
+                for d in results adapters data mlruns mlartifacts; do rm -rf "$d"; ln -s "$state/$d" "$d"; done
+                if [ -n "${TORCH_INDEX_URL:-}" ]; then
+                  pip install --quiet --root-user-action=ignore torch --index-url "$TORCH_INDEX_URL"
+                fi
+                pip install --quiet --root-user-action=ignore ".[train,tracking]"
+
+                # The chosen config with MLflow's database on the volume: every run lands in one database.
+                CONFIG="${CONFIG:-configs/gpu.yaml}"
+                grep -q 'sqlite:///mlflow.db' "$CONFIG" || echo "note: $CONFIG has its own tracking uri; kept as is"
+                sed "s#sqlite:///mlflow.db#sqlite:///$state/mlflow.db#" "$CONFIG" > configs/nrp-run.yaml
+                python - configs/nrp-run.yaml <<'PY'
+              import sys, torch, yaml
+              dtype = yaml.safe_load(open(sys.argv[1]))["model"]["dtype"]
+              if not torch.cuda.is_available():
+                  sys.exit(f"torch {torch.__version__} (CUDA build {torch.version.cuda}) sees no GPU: driver too old for "
+                           "this wheel? Resubmit with TORCH_INDEX_URL=https://download.pytorch.org/whl/cu121 (or similar).")
+              if dtype == "bfloat16" and not torch.cuda.is_bf16_supported():
+                  sys.exit(f"{torch.cuda.get_device_name()} has no bfloat16: pick another NRP_GPU, or a config with float32")
+              print("GPU", torch.cuda.get_device_name(), "| torch", torch.__version__, "| dtype", dtype)
+              PY
+
+                SWEEP="${SWEEP:-$RUN_ID-sweep}"
+                for stage in ${STAGES:-sweep study ablate drift}; do
+                  echo "== $stage"
+                  case "$stage" in
+                    sweep)  ftstudy sweep -c configs/nrp-run.yaml --run-id "$SWEEP" ;;
+                    study)  ftstudy study -c configs/nrp-run.yaml --lora-from "$SWEEP" --run-id "$RUN_ID-study" ;;
+                    ablate) ftstudy ablate -c configs/nrp-run.yaml --lora-from "$SWEEP" --run-id "$RUN_ID-ablate" ;;
+                    drift)  ftstudy drift -c configs/nrp-run.yaml --lora-from "$SWEEP" --run-id "$RUN_ID-drift" ;;
+                    *) echo "unknown stage $stage (sweep, study, ablate, drift)"; exit 1 ;;
+                  esac
+                done
+                echo "done: ./nautilus/run.sh fetch, then results/$RUN_ID-*/report.md"
+              }
+              run 2>&1 | tee -a "$state/nautilus/logs/$RUN_ID.log"
+          resources:
+            requests: {cpu: "8", memory: 32Gi, nvidia.com/gpu: "1", ephemeral-storage: 30Gi}
+            limits: {cpu: "8", memory: 32Gi, nvidia.com/gpu: "1", ephemeral-storage: 30Gi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: code, mountPath: /code}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: __PVC__}
+        - name: code
+          configMap: {name: __RUN_ID__}

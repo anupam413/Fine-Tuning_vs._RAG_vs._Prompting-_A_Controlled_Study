@@ -1,0 +1,71 @@
+# The same study on one NVIDIA GPU with the 1.5B model (same data, arms and metrics).
+#   pip install -e ".[train,tracking]"  (with a CUDA build of torch)
+
+data:
+  source: synthetic
+  n_entities: 80
+  seed: 13
+  unseen_fraction: 0.2
+  updated_fraction: 0.15
+  train_templates_per_fact: 3
+  include_doc_examples: true
+
+model:
+  backend: hf
+  name: Qwen/Qwen2.5-1.5B-Instruct
+  device: cuda
+  dtype: bfloat16
+  max_new_tokens: 24
+  batch_size: 32
+
+retrieval:
+  method: hybrid
+  top_k: 3
+  embedder: hashing      # sentence-transformers (pip install -e ".[dense]") for neural embeddings
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  lr: 3.0e-4
+  epochs: 3
+  batch_size: 16
+  max_len: 160
+  val_subset: 120
+  early_stopping_patience: 1
+
+arms:
+  - {name: zero_shot, kind: zero_shot}
+  - {name: few_shot, kind: few_shot, shots: 4}
+  - {name: rag, kind: rag}
+  - {name: ft, kind: ft}
+  - {name: ft_rag, kind: ft_rag}
+
+eval_splits: [test_seen, test_updated, test_unseen, test_compose]
+
+tracking:
+  enabled: true
+  uri: sqlite:///mlflow.db      # mlflow ui --backend-store-uri sqlite:///mlflow.db
+  experiment: finetune-vs-rag
+
+sweep:
+  method: grid
+  space:
+    lr: [5.0e-5, 1.0e-4, 3.0e-4, 1.0e-3]
+    r: [8, 16, 32]
+
+ablations:
+  - {name: rag_bm25, arm: rag, overrides: {retrieval: {method: bm25}}}
+  - {name: rag_dense, arm: rag, overrides: {retrieval: {method: dense}}}
+  - {name: rag_top1, arm: rag, overrides: {retrieval: {top_k: 1}}}
+  - {name: rag_top5, arm: rag, overrides: {retrieval: {top_k: 5}}}
+  - {name: few_shot_k1, arm: few_shot, overrides: {arm: {shots: 1}}}
+  - {name: few_shot_k8, arm: few_shot, overrides: {arm: {shots: 8}}}
+  - {name: lora_r4, arm: ft, overrides: {lora: {r: 4, alpha: 8}}}
+  - {name: lora_half_data, arm: ft, overrides: {lora: {train_fraction: 0.5}}}
+  - {name: lora_no_doc_examples, arm: ft, overrides: {data: {include_doc_examples: false}}}
+
+serve:
+  arm: ft_rag
+  port: 8100
+  drift: {reference_size: 200, window: 100, psi_threshold: 0.2, ks_alpha: 0.01}
